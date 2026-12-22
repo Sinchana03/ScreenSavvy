@@ -36,7 +36,7 @@ const info = [
     },
     {
         icon: FaEnvelope,
-        text1: "whyrusogayuski12@gmail.com",
+        text1: "sincpinc@gmail.com",
     },
 ];
 
