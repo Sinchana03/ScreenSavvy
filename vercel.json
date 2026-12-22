@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://screensavvy-backend.invalid/api/:path*"
+      "destination": "https://screensavvy-backend.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
