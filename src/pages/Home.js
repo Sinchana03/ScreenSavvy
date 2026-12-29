@@ -12,27 +12,33 @@ const Home = () => {
     const [details, setDetails] = useState([]);
     const [trending, setTrending] = useState([]);
     const [comedy, setComedy] = useState([]);
+    const [romance, setRomance] = useState([]);
+    const [thriller, setThriller] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         let active = true;
         setLoading(true);
-        Promise.all([
+        Promise.allSettled([
             tmdb.get(request.fetchTrending),
             tmdb.get(request.fetchComedyMovies),
-            backend.get("/user/get"),
-        ]).then(([trendingResponse, comedyResponse, userResponse]) => {
+            tmdb.get(request.fetchRomanceMovies),
+            tmdb.get(request.fetchThrillerMovies),
+        ]).then((results) => {
             if (!active) return;
-            setTrending(trendingResponse.data.results);
-            setComedy(comedyResponse.data.results);
-            setWatchList(userResponse.data.arr);
-        }).catch(() => {
-            if (active) {
-                setTrending([]);
-                setComedy([]);
-                setWatchList([]);
-            }
+            const setResults = (result, setter) => {
+                setter(result.status === "fulfilled" ? result.value.data.results || [] : []);
+            };
+            setResults(results[0], setTrending);
+            setResults(results[1], setComedy);
+            setResults(results[2], setRomance);
+            setResults(results[3], setThriller);
         }).finally(() => { if (active) setLoading(false); });
+
+        // A backend wake-up or outage should not hide the public movie rows.
+        backend.get("/user/get")
+            .then(({ data }) => { if (active) setWatchList(data.arr || []); })
+            .catch(() => { if (active) setWatchList([]); });
         return () => { active = false; };
     }, [user]);
 
@@ -59,6 +65,8 @@ const Home = () => {
                     {details.length > 0 && <Carousel title="Watch List" items={details} />}
                     <Carousel title="Trending Movies & Shows" items={trending} />
                     <Carousel title="Comedy Movies" items={comedy} type="movie" />
+                    <Carousel title="Romance Movies" items={romance} type="movie" />
+                    <Carousel title="Thriller Movies" items={thriller} type="movie" />
                 </>
             )}
         </>
