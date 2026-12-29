@@ -200,7 +200,7 @@ const ShowsPage = ({ type }) => {
                 ))}
             </div>
             
-            <div className="pagination flex justify-between items-center mt-5">
+            <div className="pagination flex justify-center items-center gap-5 mt-5">
                 <button
                     onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
                     disabled={currentPage === 1}
